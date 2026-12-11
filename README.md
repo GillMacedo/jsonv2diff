@@ -26,6 +26,8 @@ Or run it from your module with Go 1.27 or newer. It has no dependencies outside
 
     go run github.com/GillMacedo/jsonv2diff/plugin/scripts@v0.1.0 ./api.Order testdata/orders
 
+To run the same command on every pull request, see the [GitHub Actions example](examples/github-actions.yml).
+
 ## Example
 
 `examples/shop` is a made-up order API written the way many services were written for `encoding/json`. `examples/shop/samples` has one API request body and a `.jsonl` file with two webhook payloads. `--fail-on never` keeps the exit code at 0 for this demo; without it, the run exits 1:
