@@ -47,12 +47,15 @@ func TestParseTarget(t *testing.T) {
 }
 
 func TestParseArgs(t *testing.T) {
-	o, err := parseArgs([]string{"./api.Order", "a.json", "--fail-on", "never", "--keep=json.FormatDurationAsNano,jsonv2.Deterministic", "-C", "dir", "b.jsonl", "--keep", "jsontext.EscapeForHTML"})
+	o, err := parseArgs([]string{"./api.Order", "a.json", "--fail-on", "never", "--keep=json.FormatDurationAsNano,jsonv2.Deterministic", "-C", "dir", "b.jsonl", "--keep", "jsontext.EscapeForHTML", "--marshal-pointer"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if o.failOn != "never" || o.dir != "dir" || strings.Join(o.args, " ") != "./api.Order a.json b.jsonl" {
 		t.Errorf("got %+v", o)
+	}
+	if !o.marshalPointer {
+		t.Error("marshalPointer: got false, want true")
 	}
 	if strings.Join(o.keep, ",") != "json.FormatDurationAsNano,jsonv2.Deterministic,jsontext.EscapeForHTML" {
 		t.Errorf("keep: %v", o.keep)
@@ -65,6 +68,7 @@ func TestParseArgs(t *testing.T) {
 		{"./api.Order", "a.json", "--keep", "json.NoSuchOption"},
 		{"./api.Order", "a.json", "--color"},
 		{"./api.Order", "a.json", "--fail-on"},
+		{"./api.Order", "a.json", "--marshal-pointer=true"},
 	} {
 		if _, err := parseArgs(bad); err == nil {
 			t.Errorf("%v: want an error", bad)

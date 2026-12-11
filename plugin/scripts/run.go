@@ -76,10 +76,11 @@ func (e inputError) Error() string { return e.msg }
 func refuse(format string, a ...any) error { return inputError{fmt.Sprintf(format, a...)} }
 
 type runConfig struct {
-	GoBin string
-	Dir   string
-	Mode  string
-	Keep  []string
+	GoBin          string
+	Dir            string
+	Mode           string
+	Keep           []string
+	MarshalPointer bool
 }
 
 func goCmd(cfg runConfig, dir string, args ...string) ([]byte, error) {
@@ -204,7 +205,11 @@ func runHarness(cfg runConfig, t target, samples []sample) (*harnessResult, erro
 		return nil, err
 	}
 	rfile := filepath.Join(tmp, "result.json")
-	cmd := exec.Command(bin, mfile, rfile, cfg.Mode, strings.Join(cfg.Keep, ","))
+	encode := "value"
+	if cfg.MarshalPointer {
+		encode = "pointer"
+	}
+	cmd := exec.Command(bin, mfile, rfile, cfg.Mode, strings.Join(cfg.Keep, ","), encode)
 	cmd.Dir = dir
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr

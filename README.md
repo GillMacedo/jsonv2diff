@@ -134,7 +134,7 @@ Add `--format json` for machine-readable output.
 jsonv2diff writes a small Go program that imports your package, builds it inside your module with `go build -overlay`, so nothing is written to your module, and runs it on each sample:
 
 1. **Decode.** It decodes the sample into a new value of your type with `encoding/json` (v1) and with `encoding/json/v2`, and compares the two Go values field by field, including unexported fields, nil against empty slices and maps, and types with an `Equal` method such as `time.Time`.
-2. **Encode.** It encodes the v1 value with both versions and compares the two outputs as JSON, ignoring member order. If they are the same JSON, it compares the bytes and names the cause: map key order or string escaping. The value is passed to `Marshal` as a value, the way `json.Marshal(v)` is called; with `json.Marshal(&v)` v1 also calls `MarshalJSON` methods declared on pointer receivers.
+2. **Encode.** It encodes the v1 value with both versions and compares the two outputs as JSON, ignoring member order. If they are the same JSON, it compares the bytes and names the cause: map key order or string escaping. The value is passed to `Marshal` as a value, the way `json.Marshal(v)` is called; `--marshal-pointer` passes a pointer instead, the way `json.Marshal(&v)` is called, so `MarshalJSON` methods declared on pointer receivers run.
 3. **Explain.** For each difference, it runs v2 again with each `DefaultOptionsV1` option added on its own and lists the options that make the difference go away. When v2 fails, it lists the options that each remove the error, applies the first, and keeps comparing, so an error doesn't hide the differences behind it.
 
 ## What it reads
@@ -144,6 +144,7 @@ jsonv2diff writes a small Go program that imports your package, builds it inside
 - **`-C DIR`:** run inside DIR, which must be in the Go module that can import the type. Default `.`.
 - **`--keep OPTIONS`:** v1 options you will keep passing to the v2 calls, such as `json.FormatDurationAsNano`, comma-separated or repeated. v2 runs with them, so the report shows only what is left.
 - **`--only decode` or `--only encode`:** compare only one direction.
+- **`--marshal-pointer`:** encode a pointer to the decoded value, the way code that calls `json.Marshal(&v)` does, so `MarshalJSON` methods declared on pointer receivers run in both versions.
 - **`--go PATH`:** the `go` command to use. It must be Go 1.27 or newer, because `encoding/json/v2` arrived in Go 1.27. jsonv2diff itself builds with Go 1.22.
 
 ## What it reports
@@ -206,7 +207,7 @@ A `.jsonl` file cut exactly at a line break is still valid, shorter input, and s
 
 ## Tested on
 
-- **Each v1 and v2 difference, as tests:** duplicate names, invalid UTF-8, `[N]byte` both ways, array length, loose RFC 3339 times, base64 with a line break, case-insensitive names, `case:ignore` with underscores, a pointer-receiver `MarshalJSON`, `omitempty` on a pointer to an empty struct, a `string` tag option on a bool (where two options each remove the error), nil slices and maps, `time.Duration`, map key order and HTML escaping. The expected options come from the `encoding/json` documentation and were confirmed against Go 1.27.4.
+- **Each v1 and v2 difference, as tests:** duplicate names, invalid UTF-8, `[N]byte` both ways, array length, loose RFC 3339 times, base64 with a line break, case-insensitive names, `case:ignore` with underscores, a pointer-receiver `MarshalJSON` (as a value, and with `--marshal-pointer`), `omitempty` on a pointer to an empty struct, a `string` tag option on a bool (where two options each remove the error), nil slices and maps, `time.Duration`, map key order and HTML escaping. The expected options come from the `encoding/json` documentation and were confirmed against Go 1.27.4.
 - **Real data in the repository:** `go version -m -json` output of govulncheck v1.1.4 into `runtime/debug.BuildInfo` (stays quiet at every `--fail-on` level), and `go list -json net/http` into `go/build.Package` (31 nil slice and map differences, quiet once both options are kept).
 - **Real data by hand:** the Kubernetes and GitHub API runs described above.
 - **Input it can't trust:** 18 kinds of bad sample, alone and next to a good one, under every `--fail-on` value and both formats (the 7 kinds that only the generated program can detect run under one level, and one of them under all levels); real output of failing `go build`, `go test`, `go test -json` and a panicking program; bad type names, a package that doesn't build, a `main` package, a type whose `UnmarshalJSON` panics, and a directory outside any module. Every case exits 2 with nothing on stdout. A cut test cuts both example sample files at every byte: only the cut that removes the final line break of the `.json` file and the cut at the line break of the `.jsonl` file are read, and the header then shows the lower sample count. The real `go list` output is cut every 50 bytes and always refused.
