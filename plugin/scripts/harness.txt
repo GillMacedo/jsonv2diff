@@ -93,8 +93,17 @@ type output struct {
 }
 
 func main() {
-	if len(os.Args) != 5 {
-		fmt.Fprintln(os.Stderr, "usage: harness MANIFEST OUTPUT MODE KEEP")
+	if len(os.Args) != 6 {
+		fmt.Fprintln(os.Stderr, "usage: harness MANIFEST OUTPUT MODE KEEP ENCODE")
+		os.Exit(3)
+	}
+	pointer := false
+	switch os.Args[5] {
+	case "value":
+	case "pointer":
+		pointer = true
+	default:
+		fmt.Fprintln(os.Stderr, "unknown encode mode", os.Args[5])
 		os.Exit(3)
 	}
 	for _, name := range strings.Split(os.Args[4], ",") {
@@ -129,7 +138,7 @@ func main() {
 	set := map[string]bool{}
 	for _, s := range samples {
 		r := result{File: s.File, Line: s.Line}
-		check(&r, s.Data, mode, set)
+		check(&r, s.Data, mode, set, pointer)
 		out.Results = append(out.Results, r)
 	}
 	for p := range set {
@@ -147,7 +156,7 @@ func main() {
 	}
 }
 
-func check(r *result, data []byte, mode string, set map[string]bool) {
+func check(r *result, data []byte, mode string, set map[string]bool, pointer bool) {
 	defer func() {
 		if p := recover(); p != nil {
 			r.Refuse = fmt.Sprintf("encoding/json panicked on it: %v", p)
@@ -173,12 +182,16 @@ func check(r *result, data []byte, mode string, set map[string]bool) {
 		r.Decode = compareDecode(data, v1)
 	}
 	if mode != "decode" {
-		o1, err := json.Marshal(v1.Interface())
+		enc := v1
+		if pointer {
+			enc = v1.Addr()
+		}
+		o1, err := json.Marshal(enc.Interface())
 		if err != nil {
 			r.Refuse = "encoding/json can't encode the decoded value: " + err.Error()
 			return
 		}
-		r.Encode = compareEncode(v1, o1)
+		r.Encode = compareEncode(enc, o1)
 	}
 }
 

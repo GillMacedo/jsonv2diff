@@ -98,6 +98,29 @@ func TestEachDifference(t *testing.T) {
 	}
 }
 
+// TestMarshalPointer: with --marshal-pointer the v1 side encodes a pointer
+// to the decoded value, the way code that calls json.Marshal(&v) does, so it
+// runs the Cents MarshalJSON method and the pointer-receiver finding goes
+// away.
+func TestMarshalPointer(t *testing.T) {
+	dir := writeModule(t, probeModule)
+	f := filepath.Join(t.TempDir(), "s.json")
+	os.WriteFile(f, []byte(`{"price":5}`), 0o644)
+	r := runIn(t, dir, "", "--format", "json", "--fail-on", "never", "./p.Probe", f)
+	needV2(t, r)
+	if got := find(parseReport(t, r), "DIFF", "encode", "$.price"); len(got) != 1 || got[0].V1 != "5" || got[0].V2 != `"cents"` {
+		t.Fatalf("value encoding: %+v", got)
+	}
+	r = runIn(t, dir, "", "--format", "json", "--fail-on", "never", "--marshal-pointer", "./p.Probe", f)
+	needV2(t, r)
+	if r.code != 0 {
+		t.Fatalf("exit %d: %s", r.code, r.stderr)
+	}
+	if got := find(parseReport(t, r), "DIFF", "encode", "$.price"); len(got) != 0 {
+		t.Errorf("pointer encoding still reports %+v", got)
+	}
+}
+
 // TestErrorAlternatives: a string tag option on a bool fails under v2 when
 // encoding, and two v1 options each make that error go away.
 func TestErrorAlternatives(t *testing.T) {

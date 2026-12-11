@@ -6,7 +6,6 @@
 
 ## Next
 - Read options from the code's own call sites, so `--keep` isn't needed when the code already passes them.
-- Compare `json.Marshal(&v)` as well as `json.Marshal(v)`, for types with pointer-receiver `MarshalJSON` methods.
 - Decode into a pre-filled value to show `MergeWithLegacySemantics` differences.
 - A GitHub Actions example that runs jsonv2diff on `testdata` in pull requests.
 - Group encode findings by Go field when the same field appears at many JSON paths.

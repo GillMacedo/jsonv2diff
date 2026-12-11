@@ -150,6 +150,7 @@ func (n *Num) UnmarshalJSON(b []byte) error {
 		{"..", []string{"./nonexistent.X", goodSample}, "package ./nonexistent"},
 		{"..", []string{"--go", "/nonexistent/go", shopType, goodSample}, "/nonexistent/go"},
 		{"..", []string{"--fail-on", "warn", shopType, goodSample}, "--fail-on must be"},
+		{"..", []string{"--marshal-pointer=true", shopType, goodSample}, "takes no value"},
 		{"..", []string{shopType}, "give a type and at least one sample"},
 		{"..", []string{shopType, "/nonexistent/sample.json"}, "no such file"},
 		{"..", []string{shopType, "examples/shop/fixed"}, "has no .json"},

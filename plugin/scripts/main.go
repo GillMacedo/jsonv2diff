@@ -34,6 +34,10 @@ Flags:
   --keep OPTIONS     encoding/json options you will keep passing to the v2
                      calls, comma-separated, such as json.FormatDurationAsNano;
                      v2 is run with them (repeatable)
+  --marshal-pointer  encode a pointer to the decoded value, the way
+                     json.Marshal(&v) is called, so MarshalJSON methods on
+                     pointer receivers run; otherwise the value is encoded,
+                     like json.Marshal(v)
   --go PATH          the go command to use (default go); it must be Go 1.27 or newer
   --version          print the version
 
@@ -43,13 +47,14 @@ empty).
 `
 
 type options struct {
-	dir    string
-	only   string
-	failOn string
-	format string
-	goBin  string
-	keep   []string
-	args   []string
+	dir            string
+	only           string
+	failOn         string
+	format         string
+	goBin          string
+	keep           []string
+	marshalPointer bool
+	args           []string
 }
 
 func parseArgs(argv []string) (options, error) {
@@ -69,6 +74,13 @@ func parseArgs(argv []string) (options, error) {
 		name, val, hasVal := strings.Cut(a, "=")
 		if strings.HasPrefix(name, "-") && !strings.HasPrefix(name, "--") && name != "-C" {
 			name = "-" + name
+		}
+		if name == "--marshal-pointer" {
+			if hasVal {
+				return o, fmt.Errorf("flag %s takes no value", name)
+			}
+			o.marshalPointer = true
+			continue
 		}
 		p, ok := valued[name]
 		if !ok {
@@ -153,7 +165,7 @@ func run(argv []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if mode == "" {
 		mode = "both"
 	}
-	res, err := runHarness(runConfig{GoBin: o.goBin, Dir: o.dir, Mode: mode, Keep: o.keep}, t, samples)
+	res, err := runHarness(runConfig{GoBin: o.goBin, Dir: o.dir, Mode: mode, Keep: o.keep, MarshalPointer: o.marshalPointer}, t, samples)
 	if err != nil {
 		return fail(err)
 	}
