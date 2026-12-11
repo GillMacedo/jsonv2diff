@@ -1,0 +1,2 @@
+{"id":"ord_1002","customer":{"ID":43,"Email":"second@example.com"},"items":[{"sku":"CAP-02","quantity":1,"price_cents":"900"}],"coupons":["SPRING"],"gift":true,"note":"Leave at the door <back>","metadata":{"channel":"web","ab":"b"},"hold_for":0,"created_at":"2026-03-02T08:30:00Z"}
+{"id":"ord_1003","customer":{"ID":44,"Email":"third@example.com"},"items":[{"sku":"MUG-01","quantity":1,"price_cents":"1250"}],"hold_for":0,"created_at":"2026-03-02T09:00:00Z"}

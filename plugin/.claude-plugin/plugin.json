@@ -1,0 +1,13 @@
+{
+  "name": "jsonv2diff",
+  "version": "0.1.0",
+  "description": "Find what changes when Go types move from encoding/json to encoding/json/v2: decodes and encodes real JSON payloads with both, using your own Go type, and reports each field that differs, each payload v2 rejects, and the encoding/json option that explains it.",
+  "author": {
+    "name": "Giulliano Macedo",
+    "url": "https://github.com/GillMacedo"
+  },
+  "homepage": "https://github.com/GillMacedo/jsonv2diff",
+  "repository": "https://github.com/GillMacedo/jsonv2diff",
+  "license": "MIT",
+  "keywords": ["go", "golang", "json", "encoding-json", "json-v2", "migration", "go-1-27", "omitempty", "api"]
+}

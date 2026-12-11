@@ -1,0 +1,73 @@
+{
+	"GoVersion": "go1.27.4",
+	"Path": "golang.org/x/vuln/cmd/govulncheck",
+	"Main": {
+		"Path": "golang.org/x/vuln",
+		"Version": "v1.1.4",
+		"Sum": "h1:Ju8QsuyhX3Hk8ma3CesTbO8vfJD9EvUBgHvkxHBzj0I="
+	},
+	"Deps": [
+		{
+			"Path": "golang.org/x/mod",
+			"Version": "v0.22.0",
+			"Sum": "h1:D4nJWe9zXqHOmWqj4VMOJhvzj7bEZg4wEYa759z1pH4="
+		},
+		{
+			"Path": "golang.org/x/sync",
+			"Version": "v0.10.0",
+			"Sum": "h1:3NQrjDixjgGwUOCaF8w2+VYHv0Ve/vGYSbdkTa98gmQ="
+		},
+		{
+			"Path": "golang.org/x/telemetry",
+			"Version": "v0.0.0-20240522233618-39ace7a40ae7",
+			"Sum": "h1:FemxDzfMUcK2f3YY4H+05K9CDzbSVr2+q/JKN45pey0="
+		},
+		{
+			"Path": "golang.org/x/tools",
+			"Version": "v0.29.0",
+			"Sum": "h1:Xx0h3TtM9rzQpQuR4dKLrdglAmCEN5Oi+P74JdhdzXE="
+		}
+	],
+	"Settings": [
+		{
+			"Key": "-buildmode",
+			"Value": "exe"
+		},
+		{
+			"Key": "-compiler",
+			"Value": "gc"
+		},
+		{
+			"Key": "DefaultGODEBUG",
+			"Value": "containermaxprocs=0,cryptocustomrand=1,decoratemappings=0,gotestjsonbuildtext=1,gotypesalias=1,httpcookiemaxnum=0,httpservecontentkeepheaders=1,httpservecontentmaxranges=1,multipathtcp=0,randseednop=0,rsa1024min=0,tlsmlkem=0,tlssecpmlkem=0,tlssha1=1,tracebacklabels=0,updatemaxprocs=0,urlmaxqueryparams=0,urlstrictcolons=0,winreadlinkvolume=0,winsymlink=0,x509negativeserial=1,x509rsacrt=0,x509sha256skid=0,x509sslcertoverrideplatform=0,x509usepolicies=0"
+		},
+		{
+			"Key": "CGO_ENABLED",
+			"Value": "1"
+		},
+		{
+			"Key": "CGO_CFLAGS"
+		},
+		{
+			"Key": "CGO_CPPFLAGS"
+		},
+		{
+			"Key": "CGO_CXXFLAGS"
+		},
+		{
+			"Key": "CGO_LDFLAGS"
+		},
+		{
+			"Key": "GOARCH",
+			"Value": "arm64"
+		},
+		{
+			"Key": "GOOS",
+			"Value": "linux"
+		},
+		{
+			"Key": "GOARM64",
+			"Value": "v8.0"
+		}
+	]
+}

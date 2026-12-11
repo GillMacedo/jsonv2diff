@@ -1,0 +1,14 @@
+{
+  "name": "jsonv2diff-marketplace",
+  "description": "Marketplace for jsonv2diff, which compares encoding/json and encoding/json/v2 on real JSON payloads and your own Go types.",
+  "owner": {
+    "name": "Giulliano Macedo"
+  },
+  "plugins": [
+    {
+      "name": "jsonv2diff",
+      "source": "./plugin",
+      "description": "Find the fields that decode or encode differently under encoding/json/v2, and the v1 option behind each one, before you switch."
+    }
+  ]
+}
